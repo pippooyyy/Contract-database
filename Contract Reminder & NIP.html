@@ -1,0 +1,2152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contract Reminder &amp; NIP</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f9fafc;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e5e7eb;
+      --indigo: #4f46e5;
+      --indigo-hover: #4338ca;
+      --indigo-bg: #eef2ff;
+      --indigo-border: #c7d2fe;
+
+      --green: #047857;
+      --green-bg: #d1fae5;
+      --green-border: #a7f3d0;
+
+      --orange: #c2410c;
+      --orange-bg: #ffedd5;
+      --orange-border: #fed7aa;
+
+      --red: #be123c;
+      --red-bg: #ffe4e6;
+      --red-border: #fecdd3;
+
+      --blue: #1d4ed8;
+      --blue-bg: #dbeafe;
+      --blue-border: #bfdbfe;
+
+      --radius: 16px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 6px 20px rgba(79, 70, 229, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--indigo);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 700; color: #0f172a; }
+
+    .entity-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--indigo);
+      background: var(--indigo-bg);
+      border: 1px solid var(--indigo-border);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .brand p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .lang-btn.active { background: var(--indigo); color: #ffffff; }
+
+    select, input, textarea {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { background: var(--surface-soft); }
+    .btn-primary { background: var(--indigo); border-color: var(--indigo); color: #ffffff; }
+    .btn-primary:hover { background: var(--indigo-hover); }
+    .btn-soft { background: var(--indigo-bg); border-color: var(--indigo-border); color: var(--indigo); }
+    .btn-emerald { background: #0f766e; border-color: #0f766e; color: #ffffff; }
+    .btn-emerald:hover { background: #115e59; }
+    .btn-dark { background: #0f172a; border-color: #0f172a; color: #ffffff; }
+    .btn-danger-soft { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
+    .btn-danger-soft:hover { background: #ffe4e6; }
+    .btn-sm { padding: 5px 11px; font-size: 12px; border-radius: 8px; }
+
+    .container { max-width: 1440px; margin: 0 auto; padding: 20px 24px 48px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .kpi-card:hover { transform: translateY(-1px); }
+    .kpi-card.orange-card { border-color: var(--orange-border); background: #fffaf5; }
+    .kpi-card.active-card { border-color: var(--indigo); box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.14); }
+
+    .kpi-label { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+    .kpi-val { font-size: 30px; font-weight: 700; margin: 6px 0 4px; line-height: 1.1; color: var(--indigo); }
+    .kpi-val.orange { color: var(--orange); }
+    .kpi-val.green { color: var(--green); }
+    .kpi-val.blue { color: var(--blue); }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+    .kpi-sub .orange-txt { color: var(--orange); font-weight: 600; }
+
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .tabs-left { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .tab-btn.active { background: var(--indigo-bg); border-color: var(--indigo); color: var(--indigo); }
+
+    .tab-cnt {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .tab-btn.active .tab-cnt { background: var(--indigo); color: #ffffff; }
+
+    .tabs-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+
+    .sync-tag {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .panel-head h2 { margin: 0; font-size: 18px; font-weight: 700; }
+    .panel-head p { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill .p-cnt {
+      background: #f1f5f9;
+      color: var(--muted);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
+    .pill[data-p="RUNNING_SOON"],
+    .pill[data-p="RUNNING"] { border-color: var(--green-border); color: var(--green); background: #f3fdf9; }
+    .pill[data-p="ENDING_SOON"] { border-color: var(--orange-border); color: var(--orange); background: #fffaf5; }
+    .pill[data-p="EXPIRED"] { border-color: var(--red-border); color: var(--red); background: #fff5f7; }
+    .pill[data-p="PKWTT"] { border-color: var(--blue-border); color: var(--blue); background: #f4f8ff; }
+
+    .pill.active[data-p="ALL"] { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+    .pill.active[data-p="RUNNING_SOON"],
+    .pill.active[data-p="RUNNING"] { background: var(--green); border-color: var(--green); color: #fff; }
+    .pill.active[data-p="ENDING_SOON"] { background: var(--orange); border-color: var(--orange); color: #fff; }
+    .pill.active[data-p="EXPIRED"] { background: var(--red); border-color: var(--red); color: #fff; }
+    .pill.active[data-p="PKWTT"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    .pill.active .p-cnt { background: rgba(255, 255, 255, 0.24); color: #ffffff; }
+
+    .filters-row {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 1.2fr auto;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+    th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-soft);
+      white-space: nowrap;
+    }
+
+    td { padding: 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    tr:hover td { background: #fafbff; }
+
+    .emp-name { font-weight: 700; color: #0f172a; }
+    .emp-sub { font-size: 12px; color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; color: #1e293b; font-weight: 700; }
+
+    /* SISA HARI: countdown number/days only */
+    .sisa-green { color: var(--green); font-weight: 700; white-space: nowrap; }
+    .sisa-orange { color: var(--orange); font-weight: 700; white-space: nowrap; }
+    .sisa-red { color: var(--red); font-weight: 700; white-space: nowrap; }
+    .sisa-blue { color: var(--blue); font-weight: 700; white-space: nowrap; }
+
+    /* STATUS REMINDER: H-90 countdown / stage badge (distinct from SISA HARI) */
+    .rem-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .rem-green { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+    .rem-orange { background: var(--orange-bg); color: var(--orange); border: 1px solid var(--orange-border); }
+    .rem-red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+    .rem-blue { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border); }
+
+    .st-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: #334155;
+      white-space: nowrap;
+    }
+
+    .st-aktif { background: #ecfdf5; color: #047857; }
+    .st-evaluasi { background: #fffbeb; color: #b45309; }
+    .st-perpanjang { background: #eff6ff; color: #1d4ed8; }
+    .st-off { background: #f1f5f9; color: #475569; }
+
+    /* Renewal box inside Update modal when Renewed / Perpanjang is chosen */
+    .renewal-card {
+      border: 1px solid #c7d2fe;
+      background: #f5f7ff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .renewal-card.show {
+      display: flex;
+    }
+
+    .renewal-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    /* 3-dot dropdown action menu */
+    .action-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .dots-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #334155;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .dots-btn:hover {
+      background: var(--surface-soft);
+      border-color: #cbd5e1;
+    }
+
+    .dropdown-menu {
+      position: fixed;
+      min-width: 170px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+      padding: 6px;
+      z-index: 80;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .dropdown-menu.open {
+      display: flex;
+    }
+
+    .dd-item {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dd-item:hover {
+      background: var(--surface-soft);
+    }
+
+    .dd-item.danger {
+      color: var(--red);
+    }
+
+    .dd-item.danger:hover {
+      background: #fff1f2;
+    }
+
+    .empty { padding: 36px 16px; text-align: center; color: var(--muted); font-size: 13.5px; }
+
+    /* Modals */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-bg.open { display: flex; }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 660px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-box.wide { max-width: 820px; }
+
+    .modal-head {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-head h3 { margin: 0; font-size: 17px; color: #0f172a; }
+    .modal-head p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+    .modal-body { padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; }
+    .modal-foot {
+      padding: 13px 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .set-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 16px;
+      background: #ffffff;
+    }
+
+    .set-card.link-card {
+      background: #f5f3ff;
+      border-color: #ddd6fe;
+    }
+
+    .set-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .set-title { font-size: 11.5px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #334155; }
+    .set-meta { font-size: 12px; color: var(--muted); }
+
+    .set-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .set-row input[type="url"], .set-row input[type="text"] { flex: 1; min-width: 220px; }
+
+    .set-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.span-2 { grid-column: 1 / -1; }
+    .field label { font-size: 12px; font-weight: 600; color: #334155; }
+    .help { font-size: 11.5px; color: var(--muted); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      z-index: 90;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 820px) { .kpi-grid, .filters-row, .grid-2, .set-two { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">HR</div>
+        <div>
+          <div class="brand-title-row">
+            <h1 data-i18n="title">Contract Reminder &amp; NIP</h1>
+            <span class="entity-pill" id="entityBadge" data-i18n="allEntities">Semua Entitas (8 PT)</span>
+          </div>
+          <p data-i18n="subtitle">HR &amp; people operations • PKWT, PKWTT, magang &amp; sinkronisasi Sheets</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Language Switch">
+          <button type="button" class="lang-btn active" id="langId" onclick="switchLang('id')">ID</button>
+          <button type="button" class="lang-btn" id="langEn" onclick="switchLang('en')">EN</button>
+        </div>
+        <select id="companyFilter" onchange="onCompanyChange()"></select>
+        <button type="button" class="btn" onclick="openSettings()">
+          ⚙ <span data-i18n="settings">Pengaturan</span>
+        </button>
+        <button type="button" class="btn btn-primary" onclick="openAdd()">
+          + <span data-i18n="addContract">Tambah Kontrak</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid">
+      <div class="kpi-card active-card" onclick="selectKpi('ALL')">
+        <div class="kpi-label" data-i18n="kpiTotal">TOTAL KARYAWAN &amp; MAGANG</div>
+        <div class="kpi-val" id="kTotal">0</div>
+        <div class="kpi-sub" id="kTotalSub">0 aktif • 0 arsip</div>
+      </div>
+
+      <div class="kpi-card" onclick="selectKpi('RUNNING')">
+        <div class="kpi-label" data-i18n="kpiRunning">RUNNING &amp; RUNNING SOON</div>
+        <div class="kpi-val green" id="kRunning">0</div>
+        <div class="kpi-sub" id="kRunningSub">0 running • 0 running soon</div>
+      </div>
+
+      <div class="kpi-card orange-card" onclick="selectKpi('ENDING')">
+        <div class="kpi-label" data-i18n="kpiEnding">ENDING SOON</div>
+        <div class="kpi-val orange" id="kEnding">0</div>
+        <div class="kpi-sub"><span class="orange-txt" data-i18n="kpiEndingSub">Kontrak mendekati jatuh tempo</span></div>
+      </div>
+
+      <div class="kpi-card" onclick="selectKpi('PKWTT')">
+        <div class="kpi-label" data-i18n="kpiPkwtt">TETAP (PKWTT)</div>
+        <div class="kpi-val blue" id="kPkwtt">0</div>
+        <div class="kpi-sub" data-i18n="kpiPkwttSub">Karyawan tetap tanpa tanggal akhir</div>
+      </div>
+    </section>
+
+    <div class="tabs-bar">
+      <div class="tabs-left">
+        <button type="button" class="tab-btn active" id="tabDb" onclick="setTab('db')">
+          <span data-i18n="tabDb">Database Karyawan</span>
+          <span class="tab-cnt" id="cntDb">0</span>
+        </button>
+        <button type="button" class="tab-btn" id="tabEnding" onclick="setTab('ending')">
+          <span data-i18n="tabEnding">Ending &amp; Renewal</span>
+          <span class="tab-cnt" id="cntEnding">0</span>
+        </button>
+        <button type="button" class="tab-btn" id="tabArchive" onclick="setTab('archive')">
+          <span data-i18n="tabArchive">Archive</span>
+          <span class="tab-cnt" id="cntArchive">0</span>
+        </button>
+      </div>
+
+      <div class="tabs-right">
+        <span class="sync-tag" id="syncTag" data-i18n="localReady">Siap lokal • Auto-Sync OFF</span>
+        <span id="leadInfo">Lead: H-90</span>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 id="panelTitle" data-i18n="panelDbTitle">Database Karyawan</h2>
+          <p id="panelDesc" data-i18n="panelDbDesc">Database karyawan aktif (NIP, nama, company, tipe kontrak PKWT Tahun 1–3 / PKWTT Tetap, periode, sisa hari, dan status terpadu).</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;" id="panelActions">
+          <button type="button" class="btn" id="btnCopyRem" onclick="copyReport()"><span data-i18n="copyBtn">Salin Reminder List</span></button>
+          <button type="button" class="btn" onclick="window.print()"><span data-i18n="printBtn">Print</span></button>
+        </div>
+      </div>
+
+      <!-- Status Filter Pills ONLY shown in Ending & Renewal tab -->
+      <div class="pill-row" id="endingPillRow" style="display:none;">
+        <button type="button" class="pill active" data-p="ALL" onclick="setPill('ALL')">
+          <span data-i18n="pillAll">All Contract</span> <span class="p-cnt" id="pAll">0</span>
+        </button>
+        <button type="button" class="pill" data-p="RUNNING_SOON" onclick="setPill('RUNNING_SOON')">
+          <span>Running Soon</span> <span class="p-cnt" id="pSoon">0</span>
+        </button>
+        <button type="button" class="pill" data-p="RUNNING" onclick="setPill('RUNNING')">
+          <span>Running</span> <span class="p-cnt" id="pRun">0</span>
+        </button>
+        <button type="button" class="pill" data-p="ENDING_SOON" onclick="setPill('ENDING_SOON')">
+          <span>Ending Soon</span> <span class="p-cnt" id="pEnd">0</span>
+        </button>
+        <button type="button" class="pill" data-p="EXPIRED" onclick="setPill('EXPIRED')">
+          <span>Expired</span> <span class="p-cnt" id="pExp">0</span>
+        </button>
+        <button type="button" class="pill" data-p="PKWTT" onclick="setPill('PKWTT')">
+          <span>PKWTT</span> <span class="p-cnt" id="pPkwtt">0</span>
+        </button>
+      </div>
+
+      <div class="filters-row">
+        <input type="text" id="qInput" data-i18n-placeholder="searchPh" placeholder="Cari NIP, nama, posisi, atau company..." oninput="render()" />
+        <select id="typeFilter" onchange="render()">
+          <option value="ALL" data-i18n="allTypes">Semua Tipe Kontrak</option>
+          <option value="PKWT">PKWT (Tahun 1–3)</option>
+          <option value="PKWTT">PKWTT (Tetap)</option>
+          <option value="Magang" data-i18n="intern">Magang</option>
+        </select>
+        <select id="statusFilter" onchange="render()">
+          <option value="ALL" data-i18n="allStatus">Semua Status</option>
+          <option value="Aktif">Aktif</option>
+          <option value="Evaluasi">Evaluasi</option>
+          <option value="Perpanjang">Perpanjang</option>
+          <option value="Selesai / Off">Selesai / Off</option>
+        </select>
+        <button type="button" class="btn" onclick="resetAll()" data-i18n="reset">Reset</button>
+      </div>
+
+      <div class="table-wrap" id="tableArea"></div>
+    </section>
+  </main>
+
+  <!-- Add / Edit Contract Modal (with Delete button inside Edit mode) -->
+  <div class="modal-bg" id="contractModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 id="cModalTitle" data-i18n="addContract">Tambah Kontrak</h3>
+          <p id="cModalSub">NIP otomatis berurutan dan nomor yang sudah terpakai tidak akan dipakai ulang.</p>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closeModals()">✕</button>
+      </div>
+      <form onsubmit="saveContract(event)">
+        <div class="modal-body">
+          <input type="hidden" id="cId" />
+          <div class="grid-2">
+            <div class="field">
+              <label for="cCompany" data-i18n="lblCompany">Perusahaan *</label>
+              <select id="cCompany" required onchange="onModalChange()"></select>
+            </div>
+            <div class="field">
+              <label for="cType" data-i18n="lblType">Tipe Kontrak *</label>
+              <select id="cType" required onchange="onModalChange()">
+                <option value="PKWT">PKWT</option>
+                <option value="PKWTT">PKWTT</option>
+                <option value="Magang" data-i18n="intern">Magang</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cNip">NIP *</label>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="cNip" required />
+                <button type="button" class="btn btn-sm" onclick="genNip()">Auto</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="cName" data-i18n="lblName">Nama Karyawan *</label>
+              <input type="text" id="cName" required />
+            </div>
+            <div class="field">
+              <label for="cPos" data-i18n="lblPos">Posisi *</label>
+              <input type="text" id="cPos" required />
+            </div>
+            <div class="field">
+              <label for="cYear" data-i18n="lblYear">Tahun / Periode</label>
+              <select id="cYear">
+                <option value="Tahun 1">Tahun 1</option>
+                <option value="Tahun 2">Tahun 2</option>
+                <option value="Tahun 3">Tahun 3</option>
+                <option value="Tetap (PKWTT)">Tetap (PKWTT)</option>
+                <option value="Magang" data-i18n="intern">Magang</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cStatus" data-i18n="lblStatus">Status</label>
+              <select id="cStatus" onchange="onModalChange()">
+                <option value="Aktif">Aktif</option>
+                <option value="Evaluasi">Evaluasi</option>
+                <option value="Renewed / Perpanjang">Renewed / Perpanjang</option>
+                <option value="Selesai / Off">Selesai / Off</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cStart" id="lblStartEl" data-i18n="lblStart">Tanggal Mulai *</label>
+              <input type="date" id="cStart" required />
+            </div>
+            <div class="field" id="cEndWrap">
+              <label for="cEnd" id="lblEndEl" data-i18n="lblEnd">Tanggal Berakhir</label>
+              <input type="date" id="cEnd" />
+            </div>
+            <div class="field">
+              <label for="cNo" data-i18n="lblNo">No. Kontrak</label>
+              <input type="text" id="cNo" placeholder="CTR/2026/..." />
+            </div>
+            <div class="field">
+              <label for="cLink" data-i18n="lblLink">Link Kontrak</label>
+              <input type="url" id="cLink" placeholder="https://drive.google.com/..." />
+            </div>
+            <div class="field span-2">
+              <label for="cNotes" data-i18n="lblNotes">Catatan</label>
+              <textarea id="cNotes" rows="2"></textarea>
+            </div>
+          </div>
+
+          <!-- New Contract Renewal Details revealed when Renewed / Perpanjang is selected -->
+          <div class="renewal-card" id="renewalFieldsBox">
+            <div class="renewal-card-title">Detail Kontrak Baru (Renewed / Perpanjang)</div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="renStart">Tanggal Mulai Baru *</label>
+                <input type="date" id="renStart" />
+              </div>
+              <div class="field">
+                <label for="renEnd">Tanggal Berakhir Baru *</label>
+                <input type="date" id="renEnd" />
+              </div>
+              <div class="field">
+                <label for="renNo">No. Kontrak Baru *</label>
+                <input type="text" id="renNo" placeholder="Contoh: PKWT/2027/012" />
+              </div>
+              <div class="field">
+                <label for="renLink">Link Kontrak Baru *</label>
+                <input type="url" id="renLink" placeholder="https://drive.google.com/..." />
+              </div>
+              <div class="field span-2">
+                <label for="renYear">Tahun Kontrak Berikutnya</label>
+                <select id="renYear">
+                  <option value="Tahun 1">Tahun 1</option>
+                  <option value="Tahun 2">Tahun 2</option>
+                  <option value="Tahun 3">Tahun 3</option>
+                  <option value="Tetap (PKWTT)">Tetap (PKWTT)</option>
+                  <option value="Magang">Magang</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <div>
+            <button type="button" class="btn btn-danger-soft" id="btnDeleteInModal" style="display:none;" onclick="deleteCurrentContract()">
+              🗑 <span data-i18n="delete">Hapus</span>
+            </button>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn" onclick="closeModals()" data-i18n="cancel">Batal</button>
+            <button type="submit" class="btn btn-primary" data-i18n="save">Simpan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Update Renewal & Rating Modal (Ending & Renewal workflow) -->
+  <div class="modal-bg" id="renewalModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 id="rModalTitle">Update Renewal &amp; Rating</h3>
+          <p id="rModalSub">Karyawan • Perusahaan (Posisi)</p>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closeModals()">✕</button>
+      </div>
+      <form onsubmit="saveRenewalUpdate(event)">
+        <div class="modal-body">
+          <input type="hidden" id="rId" />
+
+          <div class="field">
+            <label for="rStatus">Renewal Status</label>
+            <select id="rStatus" onchange="onRenewalStatusChange()">
+              <option value="Renewed">Renewed</option>
+              <option value="Will Renew">Will Renew</option>
+              <option value="Not Renewed">Not Renewed</option>
+              <option value="Pending Evaluation">Pending Evaluation</option>
+            </select>
+          </div>
+
+          <div class="renewal-card" id="rSuccessorCard">
+            <div class="renewal-card-head">
+              <span class="renewal-card-title">Renewed Successor Contract</span>
+              <span class="req-badge">REQUIRED</span>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="rNewStart">New Start Date *</label>
+                <input type="date" id="rNewStart" required />
+              </div>
+              <div class="field">
+                <label for="rNewEnd">New End Date *</label>
+                <input type="date" id="rNewEnd" required />
+              </div>
+              <div class="field span-2">
+                <label for="rNewLink">New Contract Link *</label>
+                <input type="url" id="rNewLink" required placeholder="https://drive.google.com/file/d/..." />
+              </div>
+              <div class="field">
+                <label for="rNewNo">New Contract Number (Optional)</label>
+                <input type="text" id="rNewNo" placeholder="Optional contract number" />
+              </div>
+              <div class="field">
+                <label for="rNewYear">Contract Year / Term</label>
+                <select id="rNewYear">
+                  <option value="Tahun 1">Tahun 1</option>
+                  <option value="Tahun 2">Tahun 2</option>
+                  <option value="Tahun 3">Tahun 3</option>
+                  <option value="Tetap (PKWTT)">Tetap (PKWTT)</option>
+                  <option value="Magang">Magang</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="field span-2">
+            <label for="cNotes" data-i18n="lblNotes">Catatan</label>
+            <textarea id="cNotes" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <div>
+            <button type="button" class="btn btn-danger-soft" id="btnDeleteInModal" style="display:none;" onclick="deleteCurrentContract()">
+              🗑 <span data-i18n="delete">Hapus</span>
+            </button>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn" onclick="closeModals()" data-i18n="cancel">Batal</button>
+            <button type="submit" class="btn btn-primary" data-i18n="save">Simpan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Floating 3-Dot Dropdown Menu -->
+  <div class="dropdown-menu" id="rowDropdown" role="menu">
+    <button type="button" class="dd-item" id="ddEditBtn">✏ <span id="ddEditTxt">Edit</span></button>
+    <button type="button" class="dd-item" id="ddToggleBtn">🔄 <span id="ddToggleTxt">Aktif / Nonaktif</span></button>
+    <button type="button" class="dd-item danger" id="ddDeleteBtn">🗑 <span id="ddDeleteTxt">Hapus</span></button>
+  </div>
+
+  <!-- Pengaturan Sistem & Integrasi Modal -->
+  <div class="modal-bg" id="settingsModal">
+    <div class="modal-box wide">
+      <div class="modal-head">
+        <div>
+          <h3>Pengaturan Sistem &amp; Integrasi</h3>
+          <p>Koneksi Google Apps Script Web App, batas hari reminder (H-90), akses link per entitas, dan sinkronisasi Sheets.</p>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closeModals()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="set-card">
+          <div class="set-top">
+            <span class="set-title">GOOGLE APPS SCRIPT WEB APP URL (.../EXEC)</span>
+            <span class="set-meta" id="lastSyncMeta">Terakhir sinkron: Belum pernah</span>
+          </div>
+          <div class="set-row" style="margin-bottom:10px;">
+            <input type="url" id="sUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+            <button type="button" class="btn btn-emerald" onclick="saveUrlOnly()">Simpan URL</button>
+          </div>
+          <div class="set-top" style="margin-bottom:6px;">
+            <label style="display:inline-flex; align-items:center; gap:8px; font-size:13px; cursor:pointer;">
+              <input type="checkbox" id="sAutoSync" onchange="toggleAutoSync()" />
+              <span>Auto-Sync on Changes</span>
+            </label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" onclick="pullFromSheets()">Pull from Sheets</button>
+              <button type="button" class="btn btn-sm btn-primary" onclick="pushToSheets()">Push to Sheets</button>
+            </div>
+          </div>
+          <div class="help" id="syncModeHelp">Mode saat ini: Penyimpanan lokal browser (siap dihubungkan ke endpoint Web App Apps Script).</div>
+        </div>
+
+        <div class="set-two">
+          <div class="set-card">
+            <div class="set-top">
+              <span class="set-title">BATAS HARI COUNTDOWN REMINDER</span>
+            </div>
+            <p class="set-meta" style="margin:0 0 12px;">Default <strong id="leadStrong">90</strong> hari (H-90) sebelum tanggal berakhir kontrak.</p>
+            <div class="set-row">
+              <input type="number" id="sLead" min="1" max="365" style="width:95px;" />
+              <span class="set-meta">hari</span>
+              <button type="button" class="btn btn-dark" style="margin-left:auto;" onclick="applyLeadDays()">Terapkan</button>
+            </div>
+          </div>
+
+          <div class="set-card">
+            <div class="set-top">
+              <span class="set-title">DATA CONTOH &amp; RESET</span>
+            </div>
+            <p class="set-meta" style="margin:0 0 12px;">Muat ulang data contoh 8 entitas atau bersihkan data lokal.</p>
+            <div class="set-row">
+              <button type="button" class="btn btn-soft" onclick="loadSampleData()">Load Sample Data</button>
+              <button type="button" class="btn btn-danger-soft" onclick="clearLocalData()">Hapus Data Lokal</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="set-card link-card">
+          <div class="set-top">
+            <span class="set-title">AKSES LINK PER ENTITAS (?ENTITY=...) &amp; CATATAN MULTI-SPREADSHEET</span>
+          </div>
+          <p class="set-meta" style="margin:0 0 12px;">
+            Gunakan <strong>1 Web App</strong> terlebih dahulu agar pemeliharaan lebih ringkas. Kirim tautan parameter <code>?entity=...</code> agar tiap PT langsung terfilter ke perusahaannya. Jika memakai spreadsheet duplikat terpisah, atur di <code>Code.gs</code> sesuai kebutuhan.
+          </p>
+          <div class="set-row">
+            <select id="sEntityLink" style="flex:1.4;" onchange="updateEntityParamPreview()">
+              <option value="ALL">Semua Entitas (?entity=ALL)</option>
+            </select>
+            <span class="mono" id="paramPreview" style="background:#fff; border:1px solid #ddd6fe; padding:7px 11px; border-radius:10px;">?entity=ALL</span>
+            <button type="button" class="btn btn-primary" onclick="copyEntityLink()">Salin Link</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <span class="set-meta" id="nipCounterInfo">NIP Sequence terjaga (tidak pernah mendaur ulang nomor)</span>
+        <button type="button" class="btn" onclick="closeModals()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ENTITIES = [
+      { key: 'Semesta', name: 'PT. Jaring Semesta Berdaya', code: 'SMS' },
+      { key: 'RWE', name: 'PT. RWE Bhinda', code: 'RWE' },
+      { key: 'Evolve', name: 'PT. Shankara Kreatif Semesta', code: 'EVL' },
+      { key: 'GOVE', name: 'PT. Ruang Daya Kreasi', code: 'GOV' },
+      { key: 'Ruang412', name: 'PT. Ruang Berkarya Mulia', code: 'R12' },
+      { key: 'Elmoo', name: 'PT. Pijar Ilmu Nuswantara', code: 'ELM' },
+      { key: 'Javas', name: 'PT. Javas Teknologi Integrator', code: 'JVS' },
+      { key: 'The Tribes', name: 'PT Media Rakyat Jelata', code: 'TRB' }
+    ];
+
+    const TEXTS = {
+      id: {
+        title: 'Contract Reminder & NIP',
+        allEntities: 'Semua Entitas (8 PT)',
+        subtitle: 'HR & people operations • PKWT, PKWTT, magang & sinkronisasi Sheets',
+        settings: 'Pengaturan',
+        addContract: 'Tambah Kontrak',
+        kpiTotal: 'TOTAL KARYAWAN & MAGANG',
+        kpiRunning: 'RUNNING & RUNNING SOON',
+        kpiEnding: 'ENDING SOON',
+        kpiEndingSub: 'Kontrak mendekati jatuh tempo',
+        kpiPkwtt: 'TETAP (PKWTT)',
+        kpiPkwttSub: 'Karyawan tetap tanpa tanggal akhir',
+        tabDb: 'Database Karyawan',
+        tabEnding: 'Ending & Renewal',
+        tabArchive: 'Archive',
+        localReady: 'Siap lokal • Auto-Sync OFF',
+        synced: 'Terhubung ke Sheets',
+        panelDbTitle: 'Database Karyawan',
+        panelDbDesc: 'Database karyawan aktif (NIP, nama, company, tipe kontrak PKWT Tahun 1–3 / PKWTT Tetap, periode, sisa hari, dan status terpadu).',
+        panelEndingTitle: 'Ending & Renewal',
+        panelEndingDesc: 'Pantau Running Soon, Running, Ending Soon, Expired, dan PKWTT. Gunakan Update untuk perpanjangan tahunan (tanggal baru, no. & link kontrak).',
+        panelArchiveTitle: 'Archive',
+        panelArchiveDesc: 'Arsip karyawan berstatus Selesai / Off atau kontrak habis yang tidak diperpanjang. Nomor NIP lama tetap tercatat dan tidak pernah dipakai ulang.',
+        syncBtn: 'Sync Sheet',
+        copyBtn: 'Salin Reminder List',
+        printBtn: 'Print',
+        pillAll: 'All Contract',
+        searchPh: 'Cari NIP, nama, posisi, atau company...',
+        allTypes: 'Semua Tipe Kontrak',
+        intern: 'Magang',
+        allStatus: 'Semua Status',
+        reset: 'Reset',
+        thNip: 'NIP',
+        thName: 'NAMA & POSISI',
+        thCompany: 'COMPANY',
+        thType: 'TIPE KONTRAK',
+        thPeriod: 'PERIODE',
+        thDays: 'SISA HARI',
+        thStatus: 'STATUS',
+        thAction: 'AKSI',
+        update: 'Update',
+        delete: 'Hapus',
+        empty: 'Tidak ada data yang cocok dengan filter.',
+        lblCompany: 'Perusahaan *',
+        lblType: 'Tipe Kontrak *',
+        lblName: 'Nama Karyawan *',
+        lblPos: 'Posisi *',
+        lblYear: 'Tahun / Periode',
+        lblNo: 'No. Kontrak',
+        lblLink: 'Link Kontrak',
+        lblStatus: 'Status',
+        lblStart: 'Tanggal Mulai *',
+        lblEnd: 'Tanggal Berakhir',
+        lblNotes: 'Catatan',
+        cancel: 'Batal',
+        save: 'Simpan'
+      },
+      en: {
+        title: 'Contract Reminder & NIP',
+        allEntities: 'All Entities (8 PT)',
+        subtitle: 'HR & people operations • PKWT, PKWTT, interns & Sheets sync',
+        settings: 'Settings',
+        addContract: 'Add Contract',
+        kpiTotal: 'TOTAL EMPLOYEES & INTERNS',
+        kpiRunning: 'RUNNING & RUNNING SOON',
+        kpiEnding: 'ENDING SOON',
+        kpiEndingSub: 'Contracts approaching end date',
+        kpiPkwtt: 'PERMANENT (PKWTT)',
+        kpiPkwttSub: 'Permanent staff with no end date',
+        tabDb: 'Employee Database',
+        tabEnding: 'Ending & Renewal',
+        tabArchive: 'Archive',
+        localReady: 'Local ready • Auto-Sync OFF',
+        synced: 'Connected to Sheets',
+        panelDbTitle: 'Employee Database',
+        panelDbDesc: 'Active employee database (NIP, name, company, contract type PKWT Year 1–3 / PKWTT Permanent, period, remaining days, and unified status).',
+        panelEndingTitle: 'Ending & Renewal',
+        panelEndingDesc: 'Track Running Soon, Running, Ending Soon, Expired, and PKWTT. Use Update for annual renewal (new dates, contract no. & link).',
+        panelArchiveTitle: 'Archive',
+        panelArchiveDesc: 'Archived Selesai / Off or expired non-renewed contracts. Assigned NIP numbers are never reused.',
+        syncBtn: 'Sync Sheet',
+        copyBtn: 'Copy Reminder List',
+        printBtn: 'Print',
+        pillAll: 'All Contract',
+        searchPh: 'Search NIP, name, position, or company...',
+        allTypes: 'All Contract Types',
+        intern: 'Intern',
+        allStatus: 'All Statuses',
+        reset: 'Reset',
+        thNip: 'NIP',
+        thName: 'NAME & POSITION',
+        thCompany: 'COMPANY',
+        thType: 'CONTRACT TYPE',
+        thPeriod: 'PERIOD',
+        thDays: 'SISA HARI',
+        thStatus: 'STATUS',
+        thAction: 'ACTION',
+        update: 'Update',
+        delete: 'Delete',
+        empty: 'No records match the current filters.',
+        lblCompany: 'Company *',
+        lblType: 'Contract Type *',
+        lblName: 'Employee Name *',
+        lblPos: 'Position *',
+        lblYear: 'Period / Year',
+        lblNo: 'Contract No.',
+        lblLink: 'Contract Link',
+        lblStatus: 'Status',
+        lblStart: 'Start Date *',
+        lblEnd: 'End Date',
+        lblNotes: 'Notes',
+        cancel: 'Cancel',
+        save: 'Save'
+      }
+    };
+
+    const STORE_KEY = 'hr_contract_nip_system_v6';
+
+    let state = {
+      lang: 'id',
+      apiUrl: '',
+      autoSync: false,
+      lastSync: '',
+      leadDays: 90,
+      records: [],
+      archive: [],
+      nipSeq: {},
+      issuedNips: []
+    };
+
+    let activeTab = 'db';
+    let activePill = 'ALL';
+    let openDropdownId = null;
+
+    function tr(k) {
+      const d = TEXTS[state.lang] || TEXTS.id;
+      return d[k] !== undefined ? d[k] : (TEXTS.id[k] || k);
+    }
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch (e) {}
+
+      const hasAnyData = (Array.isArray(state.records) && state.records.length > 0) ||
+        (Array.isArray(state.archive) && state.archive.length > 0);
+      if (!hasAnyData && (!Array.isArray(state.issuedNips) || state.issuedNips.length === 0)) {
+        buildDefaultSeed(false);
+      } else {
+        autoArchiveExpiredNonRenewed(false);
+      }
+    }
+
+    function buildDefaultSeed(notify) {
+      const today = new Date();
+      const fmt = (offsetDays) => {
+        const d = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate() + offsetDays));
+        return d.toISOString().slice(0, 10);
+      };
+
+      const sampleActive = [
+        { id: 'S-1', nip: 'EMP-SMS-0001', name: 'Nadia Kusuma', position: 'HR Operations Lead', entityKey: 'Semesta', entityName: 'PT. Jaring Semesta Berdaya', contractType: 'PKWT', contractYear: 'Tahun 1', status: 'Aktif', startDate: fmt(-350), endDate: fmt(14), contractNo: 'PKWT/SMS/2026/001', contractLink: 'https://drive.google.com/drive/folders/sms-001', renewalHistory: [], isNewlyExtended: false },
+        { id: 'S-2', nip: 'EMP-JVS-0001', name: 'Rama Pratama', position: 'Backend Engineer', entityKey: 'Javas', entityName: 'PT. Javas Teknologi Integrator', contractType: 'PKWT', contractYear: 'Tahun 2', status: 'Perpanjang', startDate: fmt(12), endDate: fmt(377), contractNo: 'PKWT/JVS/2027/004', contractLink: 'https://drive.google.com/drive/folders/jvs-004', renewalHistory: [], isNewlyExtended: true },
+        { id: 'S-3', nip: 'EMP-RWE-0001', name: 'Dina Maharani', position: 'People Partner', entityKey: 'RWE', entityName: 'PT. RWE Bhinda', contractType: 'PKWTT', contractYear: 'Tetap (PKWTT)', status: 'Aktif', startDate: fmt(-600), endDate: '', contractNo: 'PKWTT/RWE/2025/002', contractLink: 'https://drive.google.com/drive/folders/rwe-002', renewalHistory: [], isNewlyExtended: false },
+        { id: 'S-4', nip: 'INT-EVL-0001', name: 'Bagas Saputra', position: 'QA Intern', entityKey: 'Evolve', entityName: 'PT. Shankara Kreatif Semesta', contractType: 'Magang', contractYear: 'Magang', status: 'Evaluasi', startDate: fmt(-95), endDate: fmt(-3), contractNo: 'INT/EVL/2026/003', contractLink: 'https://drive.google.com/drive/folders/evl-003', renewalHistory: [], isNewlyExtended: false },
+        { id: 'S-5', nip: 'EMP-GOV-0001', name: 'Salsa Kirana', position: 'Talent Acquisition', entityKey: 'GOVE', entityName: 'PT. Ruang Daya Kreasi', contractType: 'PKWT', contractYear: 'Tahun 1', status: 'Aktif', startDate: fmt(-120), endDate: fmt(245), contractNo: 'PKWT/GOV/2026/001', contractLink: 'https://drive.google.com/drive/folders/gov-001', renewalHistory: [], isNewlyExtended: false }
+      ];
+
+      const sampleArchive = [
+        { id: 'A-1', nip: 'EMP-SMS-0002', name: 'Dimas Ardiansyah', position: 'Payroll Specialist', entityKey: 'Semesta', entityName: 'PT. Jaring Semesta Berdaya', contractType: 'PKWT', contractYear: 'Tahun 1', status: 'Selesai / Off', startDate: fmt(-400), endDate: fmt(-35), contractNo: 'PKWT/SMS/2025/002', contractLink: '', renewalHistory: [], isNewlyExtended: false }
+      ];
+
+      state.records = sampleActive;
+      state.archive = sampleArchive;
+      state.issuedNips = [];
+      state.nipSeq = {};
+      [...sampleActive, ...sampleArchive].forEach((r) => registerNipUsage(r.nip));
+      saveLocal();
+      if (notify) {
+        render();
+        showToast('Data contoh 8 entitas dimuat');
+      }
+    }
+
+    function registerNipUsage(nip) {
+      const clean = String(nip || '').trim();
+      if (!clean) return;
+      if (!Array.isArray(state.issuedNips)) state.issuedNips = [];
+      if (!state.issuedNips.includes(clean)) state.issuedNips.push(clean);
+
+      const parts = clean.split('-');
+      if (parts.length >= 3) {
+        const prefix = parts[0];
+        const code = parts[1];
+        const num = parseInt(parts[2], 10);
+        const ent = ENTITIES.find((e) => e.code === code);
+        if (ent && !Number.isNaN(num)) {
+          const seqKey = `${ent.key}_${prefix}`;
+          state.nipSeq[seqKey] = Math.max(Number(state.nipSeq[seqKey] || 0), num);
+        }
+      }
+    }
+
+    function initSelects() {
+      const cf = document.getElementById('companyFilter');
+      const mc = document.getElementById('cCompany');
+      const sl = document.getElementById('sEntityLink');
+
+      cf.innerHTML = `<option value="ALL">${state.lang === 'en' ? 'All Companies (All)' : 'Semua Perusahaan (All)'}</option>`;
+      mc.innerHTML = '';
+      sl.innerHTML = `<option value="ALL">Semua Entitas (?entity=ALL)</option>`;
+
+      ENTITIES.forEach((e) => {
+        cf.innerHTML += `<option value="${e.key}">${e.key} — ${e.name}</option>`;
+        mc.innerHTML += `<option value="${e.key}">${e.key} — ${e.name}</option>`;
+        sl.innerHTML += `<option value="${e.key}">${e.key} (${e.code}) — ${e.name}</option>`;
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const qEnt = params.get('entity');
+      if (qEnt && (qEnt === 'ALL' || ENTITIES.some((e) => e.key.toLowerCase() === qEnt.toLowerCase()))) {
+        const matched = qEnt === 'ALL' ? 'ALL' : ENTITIES.find((e) => e.key.toLowerCase() === qEnt.toLowerCase()).key;
+        cf.value = matched;
+        sl.value = matched;
+        updateEntityParamPreview();
+      }
+    }
+
+    function switchLang(lang) {
+      state.lang = lang === 'en' ? 'en' : 'id';
+      document.documentElement.lang = state.lang;
+      document.getElementById('langId').classList.toggle('active', state.lang === 'id');
+      document.getElementById('langEn').classList.toggle('active', state.lang === 'en');
+      const prevComp = document.getElementById('companyFilter').value;
+      initSelects();
+      document.getElementById('companyFilter').value = prevComp || 'ALL';
+      applyTexts();
+      saveLocal();
+      render();
+    }
+
+    function applyTexts() {
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        el.textContent = tr(el.getAttribute('data-i18n'));
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        el.placeholder = tr(el.getAttribute('data-i18n-placeholder'));
+      });
+      document.getElementById('leadInfo').textContent = `Lead: H-${state.leadDays}`;
+
+      const comp = document.getElementById('companyFilter').value;
+      if (comp && comp !== 'ALL') {
+        const found = ENTITIES.find((x) => x.key === comp);
+        document.getElementById('entityBadge').textContent = found ? `${found.key} (${found.code})` : comp;
+      }
+
+      if (activeTab === 'db') {
+        document.getElementById('panelTitle').textContent = tr('panelDbTitle');
+        document.getElementById('panelDesc').textContent = tr('panelDbDesc');
+        document.getElementById('endingPillRow').style.display = 'none';
+        document.getElementById('btnCopyRem').style.display = 'none';
+      } else if (activeTab === 'ending') {
+        document.getElementById('panelTitle').textContent = tr('panelEndingTitle');
+        document.getElementById('panelDesc').textContent = tr('panelEndingDesc');
+        document.getElementById('endingPillRow').style.display = 'flex';
+        document.getElementById('btnCopyRem').style.display = 'inline-flex';
+      } else {
+        document.getElementById('panelTitle').textContent = tr('panelArchiveTitle');
+        document.getElementById('panelDesc').textContent = tr('panelArchiveDesc');
+        document.getElementById('endingPillRow').style.display = 'none';
+        document.getElementById('btnCopyRem').style.display = 'none';
+      }
+    }
+
+    function daysLeft(endStr) {
+      if (!endStr) return null;
+      const p = String(endStr).slice(0, 10).split('-').map(Number);
+      if (p.length !== 3 || p.some(Number.isNaN)) return null;
+      const now = new Date();
+      const t0 = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      const t1 = Date.UTC(p[0], p[1] - 1, p[2]);
+      return Math.round((t1 - t0) / 86400000);
+    }
+
+    function daysUntilStart(startStr) {
+      if (!startStr) return null;
+      const p = String(startStr).slice(0, 10).split('-').map(Number);
+      if (p.length !== 3 || p.some(Number.isNaN)) return null;
+      const now = new Date();
+      const t0 = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      const t1 = Date.UTC(p[0], p[1] - 1, p[2]);
+      return Math.round((t1 - t0) / 86400000);
+    }
+
+    /**
+     * Jika kontrak tidak diperpanjang dan sudah melewati masa tenggang pasca-expired (misal > 14 hari lewat)
+     * atau ditandai autoArchiveWhenExpired, otomatis pindahkan ke Archive sambil menjaga NIP tetap tersimpan.
+     */
+    function autoArchiveExpiredNonRenewed(notify) {
+      if (!Array.isArray(state.records)) return;
+      const moved = [];
+      const keep = [];
+
+      state.records.forEach((r) => {
+        if (r.contractType === 'PKWTT') {
+          keep.push(r);
+          return;
+        }
+        const d = daysLeft(r.endDate);
+        const expiredWithoutRenewal = d !== null && d < 0 && r.status !== 'Perpanjang' && r.status !== 'Renewed / Perpanjang';
+
+        if (r.status === 'Selesai / Off' || expiredWithoutRenewal) {
+          moved.push({
+            ...r,
+            status: 'Selesai / Off'
+          });
+        } else {
+          keep.push(r);
+        }
+      });
+
+      if (moved.length > 0) {
+        state.records = keep;
+        state.archive = [...moved, ...(state.archive || [])];
+        saveLocal();
+        if (notify) showToast(`${moved.length} kontrak berakhir tanpa perpanjangan dipindah ke Archive`);
+      }
+    }
+
+    /**
+     * UNIFIED STATUS / REMINDER RULES (1 kesatuan status, tanpa angka H-90 di label Ending Soon):
+     * - PKWTT -> Biru ("PKWTT")
+     * - Running Soon -> Hijau ("Running Soon") jika kontrak baru & belum start (startDate > today)
+     * - Ending Soon -> Oranye ("Ending Soon") jika tanggal berakhir mendekati dalam batas lead (0 <= daysLeft <= leadDays)
+     * - Expired -> Merah ("Expired") jika tanggal berakhir sudah lewat (daysLeft < 0) dan belum di-update/diperpanjang
+     * - Running -> Hijau ("Running") jika kontrak berjalan normal di luar batas lead
+     */
+    function evalContract(rec) {
+      const unitDay = state.lang === 'en' ? 'd' : 'hari';
+      const dEnd = daysLeft(rec.endDate);
+      const dStart = daysUntilStart(rec.startDate);
+      const lead = Number(state.leadDays || 90);
+      const sisaText = dEnd === null ? '-' : `${dEnd} ${unitDay}`;
+
+      if (rec.contractType === 'PKWTT' || rec.status === 'Tetap (PKWTT)') {
+        return {
+          bucket: 'PKWTT',
+          isEnding: false,
+          days: null,
+          sisaText: '-',
+          sisaClass: 'sisa-blue',
+          statusLabel: 'PKWTT',
+          badgeClass: 'rem-blue'
+        };
+      }
+
+      if (dStart !== null && dStart > 0) {
+        return {
+          bucket: 'RUNNING_SOON',
+          isEnding: true,
+          days: dEnd,
+          sisaText,
+          sisaClass: 'sisa-green',
+          statusLabel: 'Running Soon',
+          badgeClass: 'rem-green'
+        };
+      }
+
+      if (dEnd !== null && dEnd < 0) {
+        return {
+          bucket: 'EXPIRED',
+          isEnding: true,
+          days: dEnd,
+          sisaText,
+          sisaClass: 'sisa-red',
+          statusLabel: 'Expired',
+          badgeClass: 'rem-red'
+        };
+      }
+
+      if (dEnd !== null && dEnd <= lead) {
+        return {
+          bucket: 'ENDING_SOON',
+          isEnding: true,
+          days: dEnd,
+          sisaText,
+          sisaClass: 'sisa-orange',
+          statusLabel: 'Ending Soon',
+          badgeClass: 'rem-orange'
+        };
+      }
+
+      return {
+        bucket: 'RUNNING',
+        isEnding: false,
+        days: dEnd,
+        sisaText,
+        sisaClass: 'sisa-green',
+        statusLabel: 'Running',
+        badgeClass: 'rem-green'
+      };
+    }
+
+    function onCompanyChange() {
+      const val = document.getElementById('companyFilter').value;
+      const badge = document.getElementById('entityBadge');
+      if (val === 'ALL') {
+        badge.textContent = tr('allEntities');
+      } else {
+        const f = ENTITIES.find((x) => x.key === val);
+        badge.textContent = f ? `${f.key} (${f.code})` : val;
+      }
+      render();
+    }
+
+    function setTab(tName) {
+      activeTab = tName;
+      document.getElementById('tabDb').classList.toggle('active', tName === 'db');
+      document.getElementById('tabEnding').classList.toggle('active', tName === 'ending');
+      document.getElementById('tabArchive').classList.toggle('active', tName === 'archive');
+      applyTexts();
+      render();
+    }
+
+    function setPill(pName) {
+      activePill = pName;
+      document.querySelectorAll('.pill').forEach((el) => {
+        el.classList.toggle('active', el.getAttribute('data-p') === pName);
+      });
+      render();
+    }
+
+    function selectKpi(mode) {
+      if (mode === 'ENDING') {
+        setTab('ending');
+        setPill('ENDING_SOON');
+      } else if (mode === 'RUNNING') {
+        setTab('ending');
+        setPill('RUNNING');
+      } else if (mode === 'PKWTT') {
+        setTab('ending');
+        setPill('PKWTT');
+      } else {
+        setTab('db');
+        setPill('ALL');
+      }
+    }
+
+    function resetAll() {
+      document.getElementById('companyFilter').value = 'ALL';
+      document.getElementById('qInput').value = '';
+      document.getElementById('typeFilter').value = 'ALL';
+      document.getElementById('statusFilter').value = 'ALL';
+      onCompanyChange();
+      setPill('ALL');
+    }
+
+    function scopedActive() {
+      const comp = document.getElementById('companyFilter').value;
+      return state.records.filter((r) => comp === 'ALL' || r.entityKey === comp);
+    }
+
+    function scopedArchive() {
+      const comp = document.getElementById('companyFilter').value;
+      return state.archive.filter((r) => comp === 'ALL' || r.entityKey === comp);
+    }
+
+    function getRows() {
+      const q = (document.getElementById('qInput').value || '').trim().toLowerCase();
+      const typ = document.getElementById('typeFilter').value;
+      const stf = document.getElementById('statusFilter').value;
+
+      let list = activeTab === 'archive' ? scopedArchive() : scopedActive();
+      if (activeTab === 'ending') {
+        list = list.filter((r) => evalContract(r).isEnding || r.contractType === 'PKWTT' || r.contractType === 'PKWT');
+      }
+
+      return list.filter((r) => {
+        if (typ !== 'ALL' && r.contractType !== typ) return false;
+        if (stf !== 'ALL' && (r.status || 'Aktif') !== stf) return false;
+
+        const ev = evalContract(r);
+        if (activeTab === 'ending' && activePill !== 'ALL') {
+          if (ev.bucket !== activePill) return false;
+        }
+        if (q) {
+          const hay = [r.nip, r.name, r.position, r.entityKey, r.entityName, r.contractType, r.contractYear].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function updateKpis() {
+      const act = scopedActive();
+      const arc = scopedArchive();
+      let soon = 0, run = 0, endS = 0, exp = 0, pkwtt = 0;
+
+      act.forEach((r) => {
+        if (r.contractType === 'PKWTT') pkwtt++;
+        const ev = evalContract(r);
+        if (ev.bucket === 'RUNNING_SOON') soon++;
+        else if (ev.bucket === 'ENDING_SOON') endS++;
+        else if (ev.bucket === 'EXPIRED') exp++;
+        else if (ev.bucket === 'RUNNING') run++;
+      });
+
+      const endingTotal = endS + exp;
+
+      document.getElementById('kTotal').textContent = act.length + arc.length;
+      document.getElementById('kTotalSub').textContent = `${act.length} aktif • ${arc.length} arsip`;
+      document.getElementById('kRunning').textContent = run + soon;
+      document.getElementById('kRunningSub').textContent = `${run} running • ${soon} running soon`;
+      document.getElementById('kEnding').textContent = endingTotal;
+      document.getElementById('kPkwtt').textContent = pkwtt;
+
+      document.getElementById('cntDb').textContent = act.length;
+      document.getElementById('cntEnding').textContent = soon + endingTotal;
+      document.getElementById('cntArchive').textContent = arc.length;
+
+      document.getElementById('pAll').textContent = act.length;
+      document.getElementById('pSoon').textContent = soon;
+      document.getElementById('pRun').textContent = run;
+      document.getElementById('pEnd').textContent = endS;
+      document.getElementById('pExp').textContent = exp;
+      document.getElementById('pPkwtt').textContent = pkwtt;
+    }
+
+    function render() {
+      updateKpis();
+      const rows = getRows();
+      const area = document.getElementById('tableArea');
+      if (!rows.length) {
+        area.innerHTML = `<div class="empty">${esc(tr('empty'))}</div>`;
+        return;
+      }
+
+      if (activeTab === 'ending') {
+        area.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>${esc(tr('thNip'))}</th>
+                <th>${esc(tr('thName'))}</th>
+                <th>${esc(tr('thCompany'))}</th>
+                <th>${esc(tr('thPeriod'))}</th>
+                <th>${esc(tr('thDays'))}</th>
+                <th>${esc(tr('thStatus'))}</th>
+                <th>${esc(tr('thAction'))}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((r) => {
+                const ev = evalContract(r);
+                const periodClean = r.contractType === 'PKWTT'
+                  ? `${r.startDate || '-'} – Tetap`
+                  : `${r.startDate || '-'} – ${r.endDate || '-'}`;
+                const docHtml = r.contractLink
+                  ? `<div class="emp-sub"><a href="${esc(r.contractLink)}" target="_blank" rel="noopener" style="color:var(--indigo); text-decoration:none;">${esc(r.contractNo || 'Link Kontrak')} ↗</a></div>`
+                  : (r.contractNo ? `<div class="emp-sub">${esc(r.contractNo)}</div>` : '');
+                return `
+                  <tr>
+                    <td><span class="mono">${esc(r.nip)}</span></td>
+                    <td>
+                      <div class="emp-name">${esc(r.name)}</div>
+                      <div class="emp-sub">${esc(r.position || '-')} • ${esc(r.contractType === 'PKWTT' ? 'PKWTT Tetap' : `${r.contractType} ${r.contractYear || ''}`)}</div>
+                    </td>
+                    <td>
+                      <div style="font-weight:600;">${esc(r.entityKey)}</div>
+                      <div class="emp-sub">${esc(r.entityName || '')}</div>
+                    </td>
+                    <td>
+                      <div style="white-space:nowrap;">${esc(periodClean)}</div>
+                      ${docHtml}
+                    </td>
+                    <td><span class="${ev.sisaClass}">${esc(ev.sisaText)}</span></td>
+                    <td><span class="rem-badge ${ev.badgeClass}">${esc(ev.statusLabel)}</span></td>
+                    <td>
+                      <button type="button" class="btn btn-sm" onclick="openEdit('${esc(r.id)}')">${esc(tr('update'))}</button>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+        return;
+      }
+
+      area.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>${esc(tr('thNip'))}</th>
+              <th>${esc(tr('thName'))}</th>
+              <th>${esc(tr('thCompany'))}</th>
+              <th>${esc(tr('thType'))}</th>
+              <th>${esc(tr('thPeriod'))}</th>
+              <th>${esc(tr('thDays'))}</th>
+              <th>${esc(tr('thStatus'))}</th>
+              <th>${esc(tr('thAction'))}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((r) => {
+              const ev = evalContract(r);
+              const typeLabel = r.contractType === 'PKWTT'
+                ? 'PKWTT Tetap'
+                : `${r.contractType} • ${r.contractYear || 'Tahun 1'}`;
+              const periodClean = r.contractType === 'PKWTT'
+                ? `${r.startDate || '-'} – Tetap`
+                : `${r.startDate || '-'} – ${r.endDate || '-'}`;
+              const linkHtml = r.contractLink
+                ? `<div class="emp-sub"><a href="${esc(r.contractLink)}" target="_blank" rel="noopener" style="color:var(--indigo); text-decoration:none;">${esc(r.contractNo || 'Dokumen Kontrak')} ↗</a></div>`
+                : (r.contractNo ? `<div class="emp-sub">${esc(r.contractNo)}</div>` : '');
+              return `
+                <tr>
+                  <td><span class="mono">${esc(r.nip)}</span></td>
+                  <td>
+                    <div class="emp-name">${esc(r.name)}</div>
+                    <div class="emp-sub">${esc(r.position || '-')}</div>
+                  </td>
+                  <td>
+                    <div style="font-weight:600;">${esc(r.entityKey)}</div>
+                    <div class="emp-sub">${esc(r.entityName || '')}</div>
+                  </td>
+                  <td><span style="font-weight:600;">${esc(typeLabel)}</span></td>
+                  <td>
+                    <div style="white-space:nowrap;">${esc(periodClean)}</div>
+                    ${linkHtml}
+                  </td>
+                  <td><span class="${ev.sisaClass}">${esc(ev.sisaText)}</span></td>
+                  <td><span class="rem-badge ${ev.badgeClass}">${esc(ev.statusLabel)}</span></td>
+                  <td>
+                    <div class="action-wrap">
+                      <button type="button" class="dots-btn" aria-label="Aksi" onclick="toggleRowMenu(event, '${esc(r.id)}')">⋮</button>
+                    </div>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function toggleRowMenu(ev, id) {
+      ev.stopPropagation();
+      const menu = document.getElementById('rowDropdown');
+      if (openDropdownId === id && menu.classList.contains('open')) {
+        closeRowMenu();
+        return;
+      }
+      openDropdownId = id;
+      const rec = state.records.find((x) => x.id === id) || state.archive.find((x) => x.id === id);
+      const isArchived = Boolean(state.archive.find((x) => x.id === id));
+
+      document.getElementById('ddEditTxt').textContent = state.lang === 'en' ? 'Edit / Update' : 'Edit / Update';
+      document.getElementById('ddToggleTxt').textContent = isArchived
+        ? (state.lang === 'en' ? 'Set Active' : 'Aktifkan Kembali')
+        : (state.lang === 'en' ? 'Set Nonaktif (Archive)' : 'Nonaktif (Arsipkan)');
+      document.getElementById('ddDeleteTxt').textContent = tr('delete');
+
+      document.getElementById('ddEditBtn').onclick = () => {
+        closeRowMenu();
+        openEdit(id);
+      };
+      document.getElementById('ddToggleBtn').onclick = () => {
+        closeRowMenu();
+        toggleActiveStatus(id);
+      };
+      document.getElementById('ddDeleteBtn').onclick = () => {
+        closeRowMenu();
+        deleteById(id, rec);
+      };
+
+      const rect = ev.currentTarget.getBoundingClientRect();
+      menu.style.top = `${Math.min(window.innerHeight - 130, rect.bottom + 4)}px`;
+      menu.style.left = `${Math.max(12, rect.left - 140)}px`;
+      menu.classList.add('open');
+    }
+
+    function closeRowMenu() {
+      openDropdownId = null;
+      const menu = document.getElementById('rowDropdown');
+      if (menu) menu.classList.remove('open');
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('rowDropdown');
+      if (menu && menu.classList.contains('open') && !menu.contains(e.target)) {
+        closeRowMenu();
+      }
+    });
+
+    function toggleActiveStatus(id) {
+      const activeIdx = state.records.findIndex((x) => x.id === id);
+      if (activeIdx >= 0) {
+        const rec = { ...state.records[activeIdx], status: 'Selesai / Off' };
+        registerNipUsage(rec.nip);
+        state.records.splice(activeIdx, 1);
+        state.archive.unshift(rec);
+        saveLocal();
+        render();
+        showToast('Dipindahkan ke Archive (NIP tetap tersimpan)');
+        if (state.autoSync && state.apiUrl) pushToSheets(true);
+        return;
+      }
+
+      const archIdx = state.archive.findIndex((x) => x.id === id);
+      if (archIdx >= 0) {
+        const rec = { ...state.archive[archIdx], status: 'Aktif' };
+        registerNipUsage(rec.nip);
+        state.archive.splice(archIdx, 1);
+        state.records.unshift(rec);
+        saveLocal();
+        render();
+        showToast('Diaktifkan kembali ke Database Karyawan');
+        if (state.autoSync && state.apiUrl) pushToSheets(true);
+      }
+    }
+
+    function deleteById(id, recObj) {
+      const rec = recObj || state.records.find((x) => x.id === id) || state.archive.find((x) => x.id === id);
+      if (rec && rec.nip) registerNipUsage(rec.nip);
+      state.records = state.records.filter((x) => x.id !== id);
+      state.archive = state.archive.filter((x) => x.id !== id);
+      saveLocal();
+      render();
+      showToast('Data dihapus (nomor NIP tidak akan dipakai ulang)');
+      if (state.autoSync && state.apiUrl) pushToSheets(true);
+    }
+
+    function genNip() {
+      const compKey = document.getElementById('cCompany').value;
+      const typ = document.getElementById('cType').value;
+      const ent = ENTITIES.find((x) => x.key === compKey) || ENTITIES[0];
+      const prefix = typ === 'Magang' ? 'INT' : 'EMP';
+      const seqKey = `${ent.key}_${prefix}`;
+
+      let maxN = Number(state.nipSeq[seqKey] || 0);
+      const allKnown = [
+        ...(state.issuedNips || []),
+        ...state.records.map((r) => r.nip),
+        ...state.archive.map((r) => r.nip)
+      ];
+      allKnown.forEach((nipStr) => {
+        if (!nipStr) return;
+        const m = String(nipStr).match(new RegExp(`^${prefix}-${ent.code}-(\\d+)$`));
+        if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
+      });
+
+      const nextN = maxN + 1;
+      state.nipSeq[seqKey] = nextN;
+      const candidate = `${prefix}-${ent.code}-${String(nextN).padStart(4, '0')}`;
+      if (!Array.isArray(state.issuedNips)) state.issuedNips = [];
+      if (!state.issuedNips.includes(candidate)) state.issuedNips.push(candidate);
+      saveLocal();
+      document.getElementById('cNip').value = candidate;
+    }
+
+    function onModalChange() {
+      const typ = document.getElementById('cType').value;
+      const st = document.getElementById('cStatus').value;
+      const wrap = document.getElementById('cEndWrap');
+      const endEl = document.getElementById('cEnd');
+      const yearEl = document.getElementById('cYear');
+      const renewalBox = document.getElementById('renewalFieldsBox');
+      const isEdit = Boolean(document.getElementById('cId').value);
+
+      if (typ === 'PKWTT') {
+        wrap.style.display = 'none';
+        endEl.value = '';
+        yearEl.value = 'Tetap (PKWTT)';
+      } else {
+        wrap.style.display = 'flex';
+        if (yearEl.value === 'Tetap (PKWTT)') yearEl.value = typ === 'Magang' ? 'Magang' : 'Tahun 1';
+      }
+
+      const isRenewed = st === 'Renewed / Perpanjang';
+      renewalBox.classList.toggle('show', isRenewed);
+      document.getElementById('renStart').required = isRenewed;
+      document.getElementById('renEnd').required = isRenewed && typ !== 'PKWTT';
+      document.getElementById('renNo').required = isRenewed;
+      document.getElementById('renLink').required = isRenewed;
+
+      if (isRenewed && !document.getElementById('renStart').value) {
+        const baseStart = endEl.value || document.getElementById('cStart').value || new Date().toISOString().slice(0, 10);
+        document.getElementById('renStart').value = baseStart;
+        const dt = new Date(baseStart + 'T00:00:00');
+        if (!Number.isNaN(dt.getTime())) {
+          if (typ === 'Magang') dt.setMonth(dt.getMonth() + 3);
+          else dt.setFullYear(dt.getFullYear() + 1);
+          document.getElementById('renEnd').value = dt.toISOString().slice(0, 10);
+        }
+        let nextYr = yearEl.value;
+        if (nextYr === 'Tahun 1') nextYr = 'Tahun 2';
+        else if (nextYr === 'Tahun 2') nextYr = 'Tahun 3';
+        document.getElementById('renYear').value = nextYr;
+      }
+
+      if (!isEdit) genNip();
+    }
+
+    function openAdd() {
+      document.getElementById('cId').value = '';
+      document.getElementById('cModalTitle').textContent = tr('addContract');
+      document.getElementById('btnDeleteInModal').style.display = 'none';
+      const cf = document.getElementById('companyFilter').value;
+      document.getElementById('cCompany').value = cf !== 'ALL' ? cf : 'Semesta';
+      document.getElementById('cType').value = 'PKWT';
+      document.getElementById('cName').value = '';
+      document.getElementById('cPos').value = '';
+      document.getElementById('cYear').value = 'Tahun 1';
+      document.getElementById('cNo').value = '';
+      document.getElementById('cLink').value = '';
+      document.getElementById('cStatus').value = 'Aktif';
+      document.getElementById('cStart').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('cEnd').value = '';
+      document.getElementById('cNotes').value = '';
+      onModalChange();
+      document.getElementById('contractModal').classList.add('open');
+    }
+
+    function openEdit(id) {
+      const rec = state.records.find((x) => x.id === id) || state.archive.find((x) => x.id === id);
+      if (!rec) return;
+      document.getElementById('cId').value = rec.id;
+      document.getElementById('cModalTitle').textContent = `${tr('update')} • ${rec.nip}`;
+      document.getElementById('btnDeleteInModal').style.display = 'inline-flex';
+      document.getElementById('cCompany').value = rec.entityKey || 'Semesta';
+      document.getElementById('cType').value = rec.contractType || 'PKWT';
+      document.getElementById('cNip').value = rec.nip || '';
+      document.getElementById('cName').value = rec.name || '';
+      document.getElementById('cPos').value = rec.position || '';
+      document.getElementById('cYear').value = rec.contractYear || 'Tahun 1';
+      document.getElementById('cNo').value = rec.contractNo || '';
+      document.getElementById('cLink').value = rec.contractLink || '';
+      document.getElementById('cStatus').value = (rec.status === 'Perpanjang') ? 'Renewed / Perpanjang' : (rec.status || 'Aktif');
+      document.getElementById('cStart').value = rec.startDate || '';
+      document.getElementById('cEnd').value = rec.endDate || '';
+      document.getElementById('cNotes').value = rec.notes || '';
+
+      document.getElementById('renStart').value = '';
+      document.getElementById('renEnd').value = '';
+      document.getElementById('renNo').value = '';
+      document.getElementById('renLink').value = '';
+      document.getElementById('renYear').value = rec.contractYear === 'Tahun 1' ? 'Tahun 2' : (rec.contractYear === 'Tahun 2' ? 'Tahun 3' : (rec.contractYear || 'Tahun 1'));
+
+      onModalChange();
+      document.getElementById('contractModal').classList.add('open');
+    }
+
+    function saveContract(ev) {
+      ev.preventDefault();
+      const id = document.getElementById('cId').value || ('CTR-' + Date.now());
+      const entityKey = document.getElementById('cCompany').value;
+      const ent = ENTITIES.find((x) => x.key === entityKey) || ENTITIES[0];
+      const contractType = document.getElementById('cType').value;
+      const rawStatus = document.getElementById('cStatus').value;
+      const isRenewed = rawStatus === 'Renewed / Perpanjang';
+      const status = isRenewed ? 'Perpanjang' : rawStatus;
+
+      let startDate = document.getElementById('cStart').value;
+      let endDate = contractType === 'PKWTT' ? '' : document.getElementById('cEnd').value;
+      let contractNo = document.getElementById('cNo').value.trim();
+      let contractLink = document.getElementById('cLink').value.trim();
+      let contractYear = contractType === 'PKWTT' ? 'Tetap (PKWTT)' : document.getElementById('cYear').value;
+
+      const nip = document.getElementById('cNip').value.trim();
+      registerNipUsage(nip);
+
+      const prev = state.records.find((x) => x.id === id) || state.archive.find((x) => x.id === id);
+      const history = Array.isArray(prev && prev.renewalHistory) ? [...prev.renewalHistory] : [];
+
+      if (isRenewed) {
+        const renStart = document.getElementById('renStart').value;
+        const renEnd = contractType === 'PKWTT' ? '' : document.getElementById('renEnd').value;
+        const renNo = document.getElementById('renNo').value.trim();
+        const renLink = document.getElementById('renLink').value.trim();
+        const renYear = contractType === 'PKWTT' ? 'Tetap (PKWTT)' : document.getElementById('renYear').value;
+
+        history.push({
+          renewedAt: new Date().toISOString().slice(0, 10),
+          previousStart: startDate,
+          previousEnd: endDate,
+          previousNo: contractNo,
+          newStart: renStart,
+          newEnd: renEnd,
+          newNo: renNo,
+          newLink: renLink,
+          newYear: renYear
+        });
+
+        startDate = renStart;
+        endDate = renEnd;
+        contractNo = renNo;
+        contractLink = renLink;
+        contractYear = renYear;
+      }
+
+      const item = {
+        id,
+        nip,
+        name: document.getElementById('cName').value.trim(),
+        entityKey,
+        entityName: ent.name,
+        contractType,
+        contractYear,
+        position: document.getElementById('cPos').value.trim(),
+        contractNo,
+        contractLink,
+        status,
+        startDate,
+        endDate,
+        notes: document.getElementById('cNotes').value.trim(),
+        renewalHistory: history,
+        isNewlyExtended: Boolean(isRenewed || (prev && prev.isNewlyExtended))
+      };
+
+      if (status === 'Selesai / Off') {
+        state.records = state.records.filter((x) => x.id !== id);
+        state.archive = [item, ...state.archive.filter((x) => x.id !== id)];
+      } else {
+        state.archive = state.archive.filter((x) => x.id !== id);
+        const idx = state.records.findIndex((x) => x.id === id);
+        if (idx >= 0) state.records[idx] = { ...state.records[idx], ...item };
+        else state.records.unshift(item);
+      }
+
+      autoArchiveExpiredNonRenewed(false);
+      saveLocal();
+      closeModals();
+      render();
+      showToast(state.lang === 'en' ? 'Saved' : 'Tersimpan');
+      if (state.autoSync && state.apiUrl) pushToSheets(true);
+    }
+
+    function deleteCurrentContract() {
+      const id = document.getElementById('cId').value;
+      if (!id) return;
+      const rec = state.records.find((x) => x.id === id) || state.archive.find((x) => x.id === id);
+      deleteById(id, rec);
+      closeModals();
+    }
+
+    function openSettings() {
+      document.getElementById('sUrl').value = state.apiUrl || '';
+      document.getElementById('sAutoSync').checked = Boolean(state.autoSync);
+      document.getElementById('sLead').value = state.leadDays || 90;
+      document.getElementById('leadStrong').textContent = state.leadDays || 90;
+      document.getElementById('lastSyncMeta').textContent = state.lastSync ? `Terakhir sinkron: ${state.lastSync}` : 'Terakhir sinkron: Belum pernah';
+      const curEnt = document.getElementById('companyFilter').value || 'ALL';
+      document.getElementById('sEntityLink').value = curEnt;
+      updateEntityParamPreview();
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    function saveUrlOnly() {
+      state.apiUrl = document.getElementById('sUrl').value.trim();
+      saveLocal();
+      updateSyncBadge();
+      showToast(state.apiUrl ? 'URL Apps Script disimpan' : 'URL dikosongkan');
+    }
+
+    function toggleAutoSync() {
+      state.autoSync = document.getElementById('sAutoSync').checked;
+      saveLocal();
+      updateSyncBadge();
+      showToast(state.autoSync ? 'Auto-Sync ON' : 'Auto-Sync OFF');
+    }
+
+    function applyLeadDays() {
+      const val = Math.max(1, Math.min(365, Number(document.getElementById('sLead').value) || 90));
+      state.leadDays = val;
+      document.getElementById('leadStrong').textContent = val;
+      saveLocal();
+      applyTexts();
+      render();
+      showToast(`Batas reminder diperbarui ke H-${val}`);
+    }
+
+    function updateEntityParamPreview() {
+      const ent = document.getElementById('sEntityLink').value || 'ALL';
+      document.getElementById('paramPreview').textContent = `?entity=${ent}`;
+    }
+
+    function copyEntityLink() {
+      const ent = document.getElementById('sEntityLink').value || 'ALL';
+      const base = window.location.href.split('?')[0];
+      const fullUrl = `${base}?entity=${encodeURIComponent(ent)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullUrl).then(() => showToast(`Link disalin: ?entity=${ent}`));
+      } else {
+        showToast(fullUrl);
+      }
+    }
+
+    function loadSampleData() {
+      buildDefaultSeed(true);
+    }
+
+    function clearLocalData() {
+      state.records = [];
+      state.archive = [];
+      state.nipSeq = {};
+      state.issuedNips = [];
+      saveLocal();
+      render();
+      showToast('Data lokal dibersihkan');
+    }
+
+    function updateSyncBadge() {
+      const tag = document.getElementById('syncTag');
+      const help = document.getElementById('syncModeHelp');
+      const autoTxt = state.autoSync ? 'Auto-Sync ON' : 'Auto-Sync OFF';
+      if (state.apiUrl) {
+        tag.textContent = `${tr('synced')} • ${autoTxt}`;
+        help.textContent = `Mode saat ini: Terhubung ke Web App Apps Script (${autoTxt}).`;
+      } else {
+        tag.textContent = `${tr('localReady').replace('Auto-Sync OFF', autoTxt)}`;
+        help.textContent = 'Mode saat ini: Penyimpanan lokal browser (siap dihubungkan ke endpoint Web App Apps Script).';
+      }
+    }
+
+    async function pullFromSheets() {
+      if (!state.apiUrl) {
+        showToast('Isi & simpan URL Apps Script terlebih dahulu');
+        return;
+      }
+      try {
+        const comp = document.getElementById('companyFilter').value || 'ALL';
+        const sep = state.apiUrl.includes('?') ? '&' : '?';
+        const resp = await fetch(`${state.apiUrl}${sep}action=getData&entity=${encodeURIComponent(comp)}`);
+        const data = await resp.json();
+        if (!data.ok) throw new Error(data.error || 'Pull gagal');
+        state.records = Array.isArray(data.records) ? data.records : state.records;
+        state.archive = Array.isArray(data.archive) ? data.archive : state.archive;
+        [...state.records, ...state.archive].forEach((r) => registerNipUsage(r.nip));
+        state.lastSync = new Date().toLocaleString('id-ID');
+        document.getElementById('lastSyncMeta').textContent = `Terakhir sinkron: ${state.lastSync}`;
+        saveLocal();
+        render();
+        showToast('Pull from Sheets berhasil');
+      } catch (err) {
+        showToast('Error Pull: ' + err.message);
+      }
+    }
+
+    async function pushToSheets(silent = false) {
+      if (!state.apiUrl) {
+        if (!silent) showToast('Isi & simpan URL Apps Script terlebih dahulu');
+        return;
+      }
+      try {
+        const resp = await fetch(state.apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'syncAll',
+            records: state.records,
+            archive: state.archive,
+            nipSeq: state.nipSeq,
+            issuedNips: state.issuedNips,
+            reminderLeadDays: state.leadDays
+          })
+        });
+        const data = await resp.json();
+        if (!data.ok) throw new Error(data.error || 'Push gagal');
+        state.lastSync = new Date().toLocaleString('id-ID');
+        document.getElementById('lastSyncMeta').textContent = `Terakhir sinkron: ${state.lastSync}`;
+        saveLocal();
+        if (!silent) showToast('Push to Sheets berhasil');
+      } catch (err) {
+        if (!silent) showToast('Error Push: ' + err.message);
+      }
+    }
+
+    function syncSheet() {
+      pullFromSheets();
+    }
+
+    function closeModals() {
+      document.querySelectorAll('.modal-bg').forEach((m) => m.classList.remove('open'));
+    }
+
+    function copyReport() {
+      const rows = getRows();
+      const lines = rows.map((r) => {
+        const ev = evalContract(r);
+        return `${r.nip} | ${r.name} | ${r.entityKey} | ${ev.sisaText} | ${ev.statusLabel}`;
+      });
+      const txt = lines.join('\n') || '-';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('Reminder list disalin'));
+      } else {
+        showToast('Clipboard tidak tersedia');
+      }
+    }
+
+    loadLocal();
+    initSelects();
+    document.getElementById('langId').classList.toggle('active', state.lang !== 'en');
+    document.getElementById('langEn').classList.toggle('active', state.lang === 'en');
+    applyTexts();
+    updateSyncBadge();
+    render();
+  </script>
+</body>
+</html>
